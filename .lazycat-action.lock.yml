@@ -6,7 +6,7 @@ source:
     revision: 0b5dfdeeeaadf6350314246c5936b53cce38170c
     tag: v28.4.0
 fingerprint: sha256:b62400f87665a1aab3fdad9b2b4babfe35709047aa3d511e4e6ff96dda8b75db
-status: packaged
+status: submitted
 images:
     - id: gitea
       source_ref: ghcr.io/lazycat-adapter/gitea-adapter:build-b62400f87665@sha256:0039fd532563813c2b7e3c3b3aef85939c3d33bc5741b801c09b7e1cf60aa8b2
@@ -64,3 +64,18 @@ application:
         - *(auth)* Limit failed TOTP attempts per account (#39993) (#40374)
         - *(repo)* Do not check out existing repo content during auto-init (#40376) (#40383)
 packaged_at: 2026-12-01T08:29:43.007713304Z
+reviews:
+    - id: 24470
+      source:
+        kind: git
+        version: 28.4.0
+        ref: refs/tags/v28.4.0
+        revision: 0b5dfdeeeaadf6350314246c5936b53cce38170c
+        tag: v28.4.0
+      fingerprint: sha256:b62400f87665a1aab3fdad9b2b4babfe35709047aa3d511e4e6ff96dda8b75db
+      application_version: 28.4.0
+      lpk_sha256: 780e801fc301481332b8de9f0953611ef9ed09acdc019dc1083e4360e8ba9938
+      status: waiting
+      created_at: 2026-12-01T08:30:16.893Z
+      submitted_at: 2026-12-01T08:30:17.001713298Z
+      checked_at: 2026-12-01T08:30:17.001714137Z
