@@ -1,0 +1,5 @@
+dist/
+.lazycat-action/
+*.lpk
+__pycache__/
+node_modules/

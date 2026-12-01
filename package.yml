@@ -1,0 +1,23 @@
+package: cloud.lazycat.app.gitea
+# Release automation sets this to the version of the bundled Gitea image.
+version: 1.26.2
+name: Gitea
+description: 自托管 Git 服务，支持代码托管、议题、合并请求和 Git LFS。
+author: Gitea
+license: MIT
+homepage: https://about.gitea.com/
+min_os_version: 1.5.0
+permissions:
+  required:
+    - net.internet
+  optional:
+    - net.lan
+locales:
+  zh-CN:
+    name: Gitea
+    usage: 使用原 Gitea 或微服 LDAP 账号登录。普通本地账号可选择「记住个人账号并登录」，下次一键登录。LDAP、管理员和双重验证账号使用 Gitea 的记住会话。
+    description: 自托管 Git 服务，支持代码托管、议题、合并请求和 Git LFS。
+  en-US:
+    name: Gitea
+    usage: Sign in with your existing Gitea or LazyCat LDAP account. Ordinary local users can choose Remember personal account and sign in, then use one-click sign-in. LDAP, administrators and two-factor accounts use Gitea’s remembered session.
+    description: Self-hosted Git repositories, issues, pull requests and Git LFS.

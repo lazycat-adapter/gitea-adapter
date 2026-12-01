@@ -1,0 +1,85 @@
+usage: |
+  使用原有 Gitea 账号或微服 LDAP 账号登录。首次安装或升级时仍使用旧默认密码的管理员，
+  可由微服管理员在 Gitea 服务容器内读取 /data/lazycat-admin/initial-password，以 root 登录并改密。
+  自行设置过的密码继续有效。仓库与数据库保存在 /lzcapp/var/data。
+application:
+  subdomain: gitea
+  background_task: true
+  multi_instance: false
+  routes:
+    - /=http://gitea.cloud.lazycat.app.gitea.lzcapp:3000
+  ingress:
+    - protocol: tcp
+      port: 22
+      service: gitea
+  # Git smart HTTP and LFS use /<owner>/<repo>.git/... with dynamic owners.
+  # Gitea authenticates these clients, packages, registry requests and API tokens.
+  public_path:
+    - /
+    - '!/install'
+    - '!/admin'
+    - '!/-/admin'
+    - '!/user/login'
+    - '!/user/logout'
+    - '!/user/settings'
+    - '!/user/two_factor'
+    - '!/user/webauthn'
+    - '!/__lazycat_file_bridge'
+    - '!/_lzc'
+  injects:
+    - id: gitea-password-login
+      'on': browser
+      auth_required: true
+      when:
+        - /user/login
+      do:
+        - src: file:///lzcapp/pkg/content/lazycat-injects/gitea-login.js
+    - id: gitea-explicit-logout
+      'on': response
+      auth_required: true
+      when:
+        - /user/logout
+      do: |
+        if (ctx.safe_uid && Number(ctx.status) >= 300 && Number(ctx.status) < 400) {
+          ctx.headers.add("Set-Cookie", "lzc_gitea_signed_out=1; Path=/user/login; Secure; SameSite=Lax");
+        }
+    - id: lazycat-file-bridge
+      'on': request
+      auth_required: true
+      when:
+        - /__lazycat_file_bridge/*
+      do:
+        - src: file:///lzcapp/pkg/content/lazycat-injects/file-bridge.js
+          params:
+            appDomain: '{{ .S.AppDomain }}'
+            boxDomain: '{{ .S.BoxDomain }}'
+    - id: open-save-chooser
+      'on': browser
+      auth_required: true
+      when:
+        - /*
+      do:
+        # Official lzc-file-chooser-inject.js, with support for Gitea archive links.
+        # Upstream SHA-256 4da22e7d0b3167de57a63cb5f31af13a2e98292a17c344ca71bce70331d453b5.
+        - src: file:///lzcapp/pkg/content/lazycat-injects/lzc-file-chooser-inject.js
+          params:
+            locale: auto
+            fileBridgeRoot: /__lazycat_file_bridge
+services:
+  gitea:
+    # Replaced with the copied, verified adapter image by release automation.
+    image: registry.lazycat.cloud/colm_dev/gitea:95023a10c025d4d1
+    binds:
+      - /lzcapp/var/data:/data
+    environment:
+      - INSTALL_LOCK=true
+      - LFS_START_SERVER=true
+      - USER_UID=${BOX_UID}
+      - USER_GID=${BOX_GID}
+      - DOMAIN=gitea.${LAZYCAT_BOX_DOMAIN}
+      - SSH_DOMAIN=gitea.${LAZYCAT_BOX_DOMAIN}
+      - LDAP_HOST=${LAZYCAT_AUTH_LDAP_HOST}
+      - LDAP_PORT=${LAZYCAT_AUTH_LDAP_PORT}
+      - LDAP_BASE_DN=${LAZYCAT_AUTH_LDAP_BASE_DN}
+      - LDAP_BIND_DN=${LAZYCAT_AUTH_LDAP_BIND_DN}
+      - LDAP_BIND_PASS=${LAZYCAT_AUTH_LDAP_BIND_PASS}
