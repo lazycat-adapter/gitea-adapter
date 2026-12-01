@@ -1,0 +1,66 @@
+version: 2
+source:
+    kind: git
+    version: 28.4.0
+    ref: refs/tags/v28.4.0
+    revision: 0b5dfdeeeaadf6350314246c5936b53cce38170c
+    tag: v28.4.0
+fingerprint: sha256:b62400f87665a1aab3fdad9b2b4babfe35709047aa3d511e4e6ff96dda8b75db
+status: packaged
+images:
+    - id: gitea
+      source_ref: ghcr.io/lazycat-adapter/gitea-adapter:build-b62400f87665@sha256:0039fd532563813c2b7e3c3b3aef85939c3d33bc5741b801c09b7e1cf60aa8b2
+      source_digest: sha256:0039fd532563813c2b7e3c3b3aef85939c3d33bc5741b801c09b7e1cf60aa8b2
+      runtime_ref: registry.lazycat.cloud/peter/lazycat-adapter/gitea-adapter:40a8939b11b633ac
+application:
+    package: cloud.lazycat.app.gitea
+    version: 28.4.0
+    lpk_sha256: 780e801fc301481332b8de9f0953611ef9ed09acdc019dc1083e4360e8ba9938
+    changelog: |-
+        Upstream 28.4.0
+        ## [28.4.0] - 2026-11-15
+
+        ### Enhancements
+
+        - *(websocket)* Improve client synchronization (#38847) (#40340)
+
+        ### Bug Fixes
+
+        - *(api)* Return language of starred and watched repositories (#40127) (#40157)
+        - *(web)* Read the wiki blob excerpt from the wiki repository (#40165) (#40178)
+        - *(actions)* Make Actions API work with repo admin permission (#40174) (#40180)
+        - *(repo)* Avoid deadlock when updating language stats concurrently (#40167) (#40202)
+        - *(notifications)* Avoid deadlock when creating issue notifications concurrently (#40166) (#40203)
+        - *(api)* Don't panic on null milestone due_on (#40171)
+        - *(actions)* Evaluate job `if:` against needs finished in the same pass (#40126) (#40221)
+        - *(web)* Build issue popup request from parsed link (#40207) (#40225)
+        - Allow clearing the full name in profile settings (#40186) (#40191)
+        - *(packages)* Return empty Chef dependencies instead of null (#40237) (#40242)
+        - *(deps)* Update module github.com/andybalholm/brotli to v1.2.7 [security] (#40246) (#40249)
+        - Upgrade Alpine base packages in Docker images (#40252) (#40253)
+        - Don't roll back branches on out-of-order post-receive hooks (#40110) (#40255)
+        - *(repo)* Mark repository as non-empty before git push returns (#40102) (#40266)
+        - Add missing checks to several handlers and services (#40120) (#40268)
+        - *(pull)* Don't add a timeline entry for pending API reviews (#40260) (#40272)
+        - Paste copied code as text, not as a markdown table (#40053) (#40280)
+        - *(deps)* Update clippie to 4.3.1 (#40293)
+        - Don't log network error in console when loading issue popup (#40288) (#40294)
+        - *(markup)* Correct character escaping at read buffer boundaries (#40209)
+        - *(api)* Lock and unlock issues as the signed-in user, not the repository owner (#40291) (#40298)
+        - *(ui)* Consistent spacing between labels (#40261) (#40330)
+        - Add missing checks to more handlers and services (#40131) (#40281)
+        - Handle task list items checked with uppercase X (#40334) (#40339)
+        - *(queue)* Bump levelqueue to v0.5.1 and remove workarounds (#40219) (#40350)
+        - *(web)* Fix memory leak in dropdown ARIA patch (#40349) (#40364)
+        - Correctly apply team admin permission to doer (#40353) (#40356)
+        - *(packages)* Accept OCI 1.1 container image names (#40363) (#40369)
+        - *(api)* Hide org roles from non-members (#40042) (#40365)
+        - *(git)* List affected files NUL-separated so special names are not quoted (#40362)
+        - *(repo)* Do not reuse pull mirror credentials for a new host (#39991) (#40373)
+        - *(issues)* Hide unreadable issue types in search and milestone views (#40192) (#40375)
+        - *(api)* Do not allow renaming the Owners team (#40381) (#40387)
+        - *(repo)* Limit the commit status fields returned by repo search (#40377) (#40384)
+        - *(audit)* Record missing repository and content events (#40322) (#40390)
+        - *(auth)* Limit failed TOTP attempts per account (#39993) (#40374)
+        - *(repo)* Do not check out existing repo content during auto-init (#40376) (#40383)
+packaged_at: 2026-12-01T08:29:43.007713304Z
