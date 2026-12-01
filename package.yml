@@ -1,6 +1,6 @@
 package: cloud.lazycat.app.gitea
 # Release automation sets this to the version of the bundled Gitea image.
-version: 28.4.1
+version: 28.4.2
 name: Gitea
 description: 自托管 Git 服务，支持代码托管、议题、合并请求和 Git LFS。
 author: Gitea
