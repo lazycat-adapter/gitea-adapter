@@ -19,7 +19,7 @@ def check(manifest, package, proof):
     digest = proof["digest"]
     if not DIGEST.fullmatch(digest) or not DIGEST.fullmatch(proof["image_id"]):
         raise ValueError("Invalid verification receipt")
-    if not re.fullmatch(r"ttl\.sh/lazycat-gitea-[0-9a-f]{12}:24h", proof["staging"]):
+    if not re.fullmatch(r"ghcr\.io/lazycat-adapter/gitea-adapter:build-[0-9a-f]{12}", proof["staging"]):
         raise ValueError("Unexpected staged image")
     upstream = re.findall(r"^\s*# upstream:\s+(\S+)\s*$", manifest, re.MULTILINE)
     if upstream != [proof["staging"] + "@" + digest]:
@@ -27,7 +27,7 @@ def check(manifest, package, proof):
     runtime = one_field(manifest, "image")
     # The copy API preserves the staging repository name and returns a
     # content-derived 16-hex tag under the developer's LazyCat namespace.
-    staged_name = proof["staging"].split("/")[1].split(":")[0]
+    staged_name = proof["staging"].rsplit("/", 1)[1].split(":")[0]
     official_tag = rf"registry\.lazycat\.cloud/(?:[a-z0-9][a-z0-9._-]*/)+{re.escape(staged_name)}:[0-9a-f]{{16}}"
     if not re.fullmatch(official_tag, runtime):
         raise ValueError("The runtime image has not been copied to the official registry")

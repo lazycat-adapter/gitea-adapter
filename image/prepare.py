@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from uuid import uuid4
@@ -37,6 +38,26 @@ def write_receipt(staging, image_id, ref, revision, version, app_version):
     config_id = manifest["config"]["digest"]
     if not DIGEST.fullmatch(config_id) or image_id not in (digest, config_id):
         raise SystemExit("Staged image differs from the tested image")
+    # A first GHCR push creates a private package. Use an empty Docker config
+    # to verify the exact digest is readable by the store before starting copy.
+    with TemporaryDirectory() as anonymous_config:
+        print(f"Checking anonymous pull of {staging}@{digest}", flush=True)
+        for attempt in range(31):
+            try:
+                probe = subprocess.run(
+                    ["docker", "--config", anonymous_config, "manifest", "inspect", staging + "@" + digest],
+                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, timeout=20,
+                )
+                if probe.returncode == 0 and json.loads(probe.stdout).get("config", {}).get("digest") == config_id:
+                    print("Verified anonymous GHCR manifest and tested image config digest", flush=True)
+                    break
+            except subprocess.TimeoutExpired:
+                pass
+            if attempt == 30:
+                raise SystemExit("GHCR digest is not anonymously readable. Check package visibility and retry.")
+            if attempt == 0:
+                print("Waiting for public visibility on the gitea-adapter container package", flush=True)
+            time.sleep(10)
     receipt = {
         "staging": staging, "digest": digest, "image_id": config_id,
         "source_revision": revision, "source_ref": ref, "source_version": version,
@@ -66,7 +87,7 @@ def main():
     if not args.verify_only:
         fingerprint = os.environ["LAZYCAT_BUILD_FINGERPRINT"]
         staging = os.environ["LAZYCAT_OUTPUT_IMAGE"]
-        if not DIGEST.fullmatch(fingerprint) or staging != f"ttl.sh/lazycat-gitea-{fingerprint[7:19]}:24h":
+        if not DIGEST.fullmatch(fingerprint) or staging != f"ghcr.io/lazycat-adapter/gitea-adapter:build-{fingerprint[7:19]}":
             raise SystemExit("Unexpected staging image for this build fingerprint")
 
     # The version tag follows the Git release. Pin the retrieved image by digest,
@@ -78,6 +99,7 @@ def main():
     candidate = "gitea-adapter:" + uuid4().hex
     run("docker", "buildx", "build", "--builder", "default", "--load", "--provenance=false",
         "--platform", "linux/amd64", "--build-arg", "SOURCE_IMAGE=" + pinned,
+        "--label", "org.opencontainers.image.source=https://github.com/lazycat-adapter/gitea-adapter",
         "--label", "org.opencontainers.image.version=" + version, "-t", candidate, "image")
     image_id = output("docker", "image", "inspect", "--format", "{{.Id}}", candidate)
     actual = output("docker", "run", "--rm", "--network", "none", "--entrypoint",

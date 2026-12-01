@@ -2,6 +2,8 @@
 
 为已上架应用 `cloud.lazycat.app.gitea` 跟踪 [Gitea 稳定版本](https://github.com/go-gitea/gitea/releases)。GitHub Actions 每天 10:43（北京时间）检查一次。上游发布新的三段数字版本标签后，工作流拉取相同版本的官方镜像、校验 Gitea 二进制版本，叠加启动适配，在隔离网络测试旧数据升级，再转存镜像到懒猫官方仓库、构建 LPK 并送审。
 
+定制镜像由本仓库 Runner 推送到公开的 `ghcr.io/lazycat-adapter/gitea-adapter`。正式打包前会验证该摘要可匿名读取，并将镜像转存到懒猫官方仓库。
+
 ## 管理员首次登录与旧版升级
 
 新安装使用网站管理员 `root`。微服管理员可以在 **Gitea 服务容器内**以操作系统 root 身份读取该实例独立生成的初始密码：

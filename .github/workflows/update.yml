@@ -34,6 +34,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  packages: write
 
 concurrency:
   group: lazycat-adapter-${{ github.repository }}-${{ github.ref }}
@@ -41,13 +42,14 @@ concurrency:
 
 jobs:
   update:
-    uses: lazycat-adapter/lazycat-action/.github/workflows/lazycat.yml@v1
+    uses: lazycat-adapter/lazycat-action/.github/workflows/lazycat.yml@da440e9129c15edf243f6aa11883e2ff63a7e22e # GHCR staging support
     with:
       config: lazycat-action.yml
       operation: auto
       runner: ubuntu-24.04
       toolchains: docker
       enable-qemu: false
+      login-ghcr: true
       dry-run: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.dry-run) }}
       retry-rejected: ${{ github.event_name == 'workflow_dispatch' && inputs.retry-rejected || false }}
       force-rebuild: ${{ github.event_name == 'workflow_dispatch' && inputs.force-rebuild || false }}

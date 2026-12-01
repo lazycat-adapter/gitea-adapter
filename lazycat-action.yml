@@ -32,7 +32,7 @@ build:
     mode: command
     context: image
     command: python3 -B image/prepare.py
-    output_image: ttl.sh/lazycat-gitea-{fingerprint}:24h
+    output_image: ghcr.io/lazycat-adapter/gitea-adapter:build-{fingerprint}
 
 images:
   - id: gitea
