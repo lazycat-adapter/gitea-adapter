@@ -25,7 +25,8 @@ BASE = "docker.gitea.com/gitea@sha256:0b35a8706dd0171866ca4b787b53b272a519fff5ba
 START_SHA256 = "3db1ede953da6b0e16e7785075476b8e274a45d57937b0b76d17acbf26f84db1"
 DB = "/data/gitea/gitea.db"
 URL = "http://127.0.0.1:3000"
-BOOTSTRAP = "/data/lazycat-admin/initial-password"
+BOOTSTRAP = "/data/lazycat-admin/gitea-initial-password"
+PREVIOUS_BOOTSTRAP = "/data/lazycat-admin/initial-password"
 
 
 def require(condition, message):
@@ -214,6 +215,9 @@ def run(old_package, candidate):
                 print(f"Upgraded Gitea reports {version}", flush=True)
             for startup in ("start", "restart"):
                 if startup == "restart":
+                    if kind == "fresh-local":
+                        # Reproduce the credential filename left by adapter 28.4.1.
+                        f.exec("mv", BOOTSTRAP, PREVIOUS_BOOTSTRAP)
                     docker("restart", f.service)
                     f.wait()
                 now = f.account("root")
@@ -241,7 +245,19 @@ def run(old_package, candidate):
                         initial = now
                     else:
                         require(secret == generated[-1] and now == initial, "Restart replaced bootstrap credentials")
+                f.exec("test", "!", "-e", PREVIOUS_BOOTSTRAP)
                 print(f"PASS {kind} {startup}", flush=True)
+            if kind == "fresh-local":
+                new_password = secrets.token_urlsafe(32)
+                f.cli("change-password", "--username", "root", "--password", new_password, "--must-change-password=false")
+                check_password(f.account("root"), new_password)
+                f.exec("rm", BOOTSTRAP)
+                docker("restart", f.service)
+                f.wait()
+                f.exec("test", "!", "-e", BOOTSTRAP)
+                f.exec("test", "!", "-e", PREVIOUS_BOOTSTRAP)
+                check_password(f.account("root"), new_password)
+                print("PASS changed admin password and removed bootstrap file survive restart", flush=True)
             f.stop()
     finally:
         docker("rm", "-f", f.service, quiet=True)

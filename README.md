@@ -6,13 +6,19 @@
 
 ## 管理员首次登录与旧版升级
 
-新安装使用网站管理员 `root`。微服管理员可以在 **Gitea 服务容器内**以操作系统 root 身份读取该实例独立生成的初始密码：
+Gitea 网站管理员账号为 `root`。仅在新安装或升级触发旧密码轮换后，由微服管理员在私有终端读取一次。首次登录并改密成功后，删除 gitea-initial-password 文件。
+
+在已连接目标微服的本机终端查看初始密码：
 
 ```sh
-cat /data/lazycat-admin/initial-password
+lzc-docker exec cloudlazycatappgitea-gitea-1 cat /data/lazycat-admin/gitea-initial-password
 ```
 
-首次使用这个密码登录后，请按照 Gitea 提示设置自己的密码。文件只保存初始值，不能用来查询后来设置的密码。设置新密码后可以删除该文件。勿将其放到仓库或复制给其他用户。
+使用 `root` 登录并按 Gitea 提示设置新密码，成功后执行：
+
+```sh
+lzc-docker exec cloudlazycatappgitea-gitea-1 rm /data/lazycat-admin/gitea-initial-password
+```
 
 从商店 1.26.2 覆盖升级时，请先停止旧服务并备份完整的 `/lzcapp/var/data`。备份范围包含数据库、配置、Git 仓库、附件和 SSH 密钥。回退到旧程序时要恢复升级前的完整备份。
 

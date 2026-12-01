@@ -47,3 +47,8 @@ class LdapProvisioningTests(unittest.TestCase):
             self.assertTrue(marker.exists())
             bootstrap.setup_ldap(True)
             cli.assert_called_once()
+
+
+class InitialPasswordPathTests(unittest.TestCase):
+    def test_new_filename(self):
+        self.assertEqual(str(bootstrap.PASSWORD), "/data/lazycat-admin/gitea-initial-password")

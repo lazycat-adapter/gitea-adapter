@@ -17,7 +17,7 @@ DATA = Path("/data")
 PRIVATE = DATA / "lazycat-admin"
 CONFIG = DATA / "gitea/conf/app.ini"
 DB = DATA / "gitea/gitea.db"
-PASSWORD = PRIVATE / "initial-password"
+PASSWORD = PRIVATE / "gitea-initial-password"
 PENDING = PRIVATE / "creating-root"
 
 
@@ -139,6 +139,14 @@ def prepare_volume():
 
 
 def setup_root(action):
+    # Versions through 28.4.1 published the same credential under a shorter name.
+    previous = PRIVATE / "initial-password"
+    if previous.exists():
+        if PASSWORD.exists():
+            raise ValueError("both initial password files exist in /data/lazycat-admin")
+        previous.rename(PASSWORD)
+        sync_directory(PRIVATE)
+
     if action == "create":
         fd = os.open(PENDING, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW
                      | os.O_DSYNC, 0o600)

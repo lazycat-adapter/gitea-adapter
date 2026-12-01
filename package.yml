@@ -15,9 +15,22 @@ permissions:
 locales:
   zh-CN:
     name: Gitea
-    usage: 使用 Gitea 本地账号登录。已配置 LDAP 的实例也可使用原 LDAP 账号。普通本地账号可选择「记住个人账号并登录」，下次一键登录。LDAP、管理员和双重验证账号使用 Gitea 的记住会话。
+    usage: |
+      使用 Gitea 本地账号登录。已配置 LDAP 的实例也可使用原 LDAP 账号。普通本地账号可选择「记住个人账号并登录」，下次一键登录。LDAP、管理员和双重验证账号使用 Gitea 的记住会话。
+      管理员用户名为 root。
+      仅在新安装或升级触发旧密码轮换后，由微服管理员在私有终端读取一次。首次登录并改密成功后，删除 gitea-initial-password 文件。
+      查看命令：
+      lzc-docker exec cloudlazycatappgitea-gitea-1 cat /data/lazycat-admin/gitea-initial-password
+      改密成功后的删除命令：
+      lzc-docker exec cloudlazycatappgitea-gitea-1 rm /data/lazycat-admin/gitea-initial-password
     description: 自托管 Git 服务，支持代码托管、议题、合并请求和 Git LFS。
   en-US:
     name: Gitea
-    usage: Sign in with your Gitea account. Instances with LDAP configured also support existing LDAP accounts. Ordinary local users can choose Remember personal account and sign in, then use one-click sign-in. LDAP, administrators and two-factor accounts use Gitea’s remembered session.
+    usage: |
+      Sign in with your Gitea account. Instances with LDAP configured also support existing LDAP accounts. Ordinary local users can choose Remember personal account and sign in, then use one-click sign-in. LDAP, administrators and two-factor accounts use Gitea’s remembered session.
+      The administrator username is root. Only after a fresh installation or an upgrade that rotates the old password, the appliance administrator should read the initial password once in a private terminal. After the first sign-in and a successful password change, delete gitea-initial-password.
+      Read the initial password:
+      lzc-docker exec cloudlazycatappgitea-gitea-1 cat /data/lazycat-admin/gitea-initial-password
+      Delete it after changing the password:
+      lzc-docker exec cloudlazycatappgitea-gitea-1 rm /data/lazycat-admin/gitea-initial-password
     description: Self-hosted Git repositories, issues, pull requests and Git LFS.
