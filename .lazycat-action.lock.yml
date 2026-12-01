@@ -6,7 +6,7 @@ source:
     revision: 0b5dfdeeeaadf6350314246c5936b53cce38170c
     tag: v28.4.0
 fingerprint: sha256:32b8b84b198a3e8de66e530eaa76f1c91b6fd388468720c4b5bc90ab375926c0
-status: packaged
+status: submitted
 images:
     - id: gitea
       source_ref: ghcr.io/lazycat-adapter/gitea-adapter:build-32b8b84b198a@sha256:9e5e4884c98899ca2d8990988da7c7b5ad7bc1a9c31dfabb743f2f5283354c53
@@ -94,3 +94,17 @@ reviews:
       created_at: 2026-12-01T08:52:12.645Z
       submitted_at: 2026-12-01T08:52:12.797850603Z
       checked_at: 2026-12-01T08:52:12.797851274Z
+    - id: 24484
+      source:
+        kind: git
+        version: 28.4.0
+        ref: refs/tags/v28.4.0
+        revision: 0b5dfdeeeaadf6350314246c5936b53cce38170c
+        tag: v28.4.0
+      fingerprint: sha256:32b8b84b198a3e8de66e530eaa76f1c91b6fd388468720c4b5bc90ab375926c0
+      application_version: 28.4.2
+      lpk_sha256: fdfd9db682f36e0145ec2ed8f3d858cbdb5fd98e55f544831c5b6f38e5b4b9a6
+      status: waiting
+      created_at: 2026-12-01T09:40:10.01Z
+      submitted_at: 2026-12-01T09:40:10.132359142Z
+      checked_at: 2026-12-01T09:40:10.132359889Z
