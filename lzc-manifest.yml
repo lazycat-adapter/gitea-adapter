@@ -68,8 +68,8 @@ application:
 services:
   gitea:
     # Replaced with the copied, verified adapter image by release automation.
-    # upstream: ghcr.io/lazycat-adapter/gitea-adapter:build-b62400f87665@sha256:0039fd532563813c2b7e3c3b3aef85939c3d33bc5741b801c09b7e1cf60aa8b2
-    image: registry.lazycat.cloud/peter/lazycat-adapter/gitea-adapter:40a8939b11b633ac
+    # upstream: ghcr.io/lazycat-adapter/gitea-adapter:build-683deb3144fe@sha256:c10607f70ca41cf070953690401d18efc7b3fa306bad35ca97224472324efa98
+    image: registry.lazycat.cloud/peter/lazycat-adapter/gitea-adapter:92d6aa8b12091dd1
     binds:
       - /lzcapp/var/data:/data
     environment:
