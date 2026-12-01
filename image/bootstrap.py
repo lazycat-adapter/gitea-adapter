@@ -165,6 +165,10 @@ def setup_ldap(present):
         return
     if not present:
         keys = ("LDAP_HOST", "LDAP_PORT", "LDAP_BASE_DN", "LDAP_BIND_DN", "LDAP_BIND_PASS")
+        if not any(os.environ.get(key) for key in keys):
+            # Leave provisioning pending so later starts can pick up a configured directory.
+            print("LazyCat LDAP is not configured; using Gitea local authentication.", flush=True)
+            return
         if any(not os.environ.get(key) for key in keys):
             raise ValueError("incomplete LazyCat LDAP environment")
         env = os.environ

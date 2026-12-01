@@ -204,7 +204,10 @@ def run(old_package, candidate):
         f.stop()
 
         generated = []
-        for kind, volume in [("operator-changed", changed_volume), ("legacy", base_volume), ("fresh", f.volume("fresh"))]:
+        for kind, volume in [("operator-changed", changed_volume), ("legacy", base_volume), ("fresh", f.volume("fresh")),
+                             ("fresh-local", f.volume("fresh-local"))]:
+            if kind == "fresh-local":
+                f.env.update({key: "" for key in f.env if key.startswith("LDAP_")})
             f.start(candidate, volume)
             if kind == "operator-changed":
                 version = json.loads(f.exec("curl", "-fsS", URL + "/api/v1/version").stdout)["version"]
@@ -215,9 +218,10 @@ def run(old_package, candidate):
                     f.wait()
                 now = f.account("root")
                 current_sources = f.sources()
-                require(len(current_sources) == 1 and current_sources[0]["name"] == "ldap",
-                        "Expected one LDAP authentication source")
-                if kind != "fresh":
+                expected_sources = [] if kind == "fresh-local" else ["ldap"]
+                require([src["name"] for src in current_sources] == expected_sources,
+                        "Unexpected LDAP authentication sources")
+                if kind in ("operator-changed", "legacy"):
                     require(now["id"] == root["id"] and now["email"] == root["email"], "Admin identity changed")
                     require(f.account("fixtureowner") == owner, "Synthetic user or credential changed")
                     require(current_sources == sources, "Existing LDAP source identity or configuration changed")

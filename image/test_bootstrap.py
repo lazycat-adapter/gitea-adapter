@@ -26,3 +26,24 @@ class VolumeOwnershipTests(unittest.TestCase):
                 self.assertEqual((info.st_uid, info.st_gid, info.st_mode & 0o777),
                                  (0, 1234, expected))
                 self.assertEqual((data / "lazycat-admin").stat().st_mode & 0o777, 0o700)
+
+
+class LdapProvisioningTests(unittest.TestCase):
+    def test_empty_environment_can_be_configured_on_later_start(self):
+        env = dict.fromkeys(("LDAP_HOST", "LDAP_PORT", "LDAP_BASE_DN", "LDAP_BIND_DN", "LDAP_BIND_PASS"), "")
+        with TemporaryDirectory() as tmp, patch.object(bootstrap, "PRIVATE", Path(tmp)), \
+             patch.dict(os.environ, env, clear=True), patch.object(bootstrap, "as_git") as cli:
+            bootstrap.setup_ldap(False)
+            cli.assert_not_called()
+            marker = Path(tmp) / "ldap-provisioned"
+            self.assertFalse(marker.exists())
+            os.environ["LDAP_HOST"] = "ldap.test"
+            with self.assertRaisesRegex(ValueError, "incomplete LazyCat LDAP"):
+                bootstrap.setup_ldap(False)
+            self.assertFalse(marker.exists())
+            os.environ.update(LDAP_PORT="389", LDAP_BASE_DN="dc=test", LDAP_BIND_DN="cn=reader,dc=test",
+                              LDAP_BIND_PASS="fixture")
+            bootstrap.setup_ldap(False)
+            self.assertTrue(marker.exists())
+            bootstrap.setup_ldap(True)
+            cli.assert_called_once()

@@ -15,9 +15,9 @@ permissions:
 locales:
   zh-CN:
     name: Gitea
-    usage: 使用原 Gitea 或微服 LDAP 账号登录。普通本地账号可选择「记住个人账号并登录」，下次一键登录。LDAP、管理员和双重验证账号使用 Gitea 的记住会话。
+    usage: 使用 Gitea 本地账号登录。已配置 LDAP 的实例也可使用原 LDAP 账号。普通本地账号可选择「记住个人账号并登录」，下次一键登录。LDAP、管理员和双重验证账号使用 Gitea 的记住会话。
     description: 自托管 Git 服务，支持代码托管、议题、合并请求和 Git LFS。
   en-US:
     name: Gitea
-    usage: Sign in with your existing Gitea or LazyCat LDAP account. Ordinary local users can choose Remember personal account and sign in, then use one-click sign-in. LDAP, administrators and two-factor accounts use Gitea’s remembered session.
+    usage: Sign in with your Gitea account. Instances with LDAP configured also support existing LDAP accounts. Ordinary local users can choose Remember personal account and sign in, then use one-click sign-in. LDAP, administrators and two-factor accounts use Gitea’s remembered session.
     description: Self-hosted Git repositories, issues, pull requests and Git LFS.
