@@ -18,7 +18,10 @@ import tempfile
 import time
 import zipfile
 
-BASE = "registry.lazycat.cloud/colm_dev/gitea@sha256:95023a10c025d4d1ffef67b5d4a69370f4acc934ad95193ab856c41a34f08c27"
+# The store mirror 95023a10c025d4d1 records this linux/amd64 manifest
+# as its origin_hash. All layers and runtime settings match except mirror
+# labels. Public runners can pull this digest without store registry access.
+BASE = "docker.gitea.com/gitea@sha256:0b35a8706dd0171866ca4b787b53b272a519fff5ba7520ef4bddbe58121411f9"
 START_SHA256 = "3db1ede953da6b0e16e7785075476b8e274a45d57937b0b76d17acbf26f84db1"
 DB = "/data/gitea/gitea.db"
 URL = "http://127.0.0.1:3000"
