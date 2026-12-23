@@ -16,6 +16,7 @@ on:
       - tests/**
   schedule:
     - cron: '43 2 * * *'
+    - cron: '43 14 * * *'
   workflow_dispatch:
     inputs:
       dry-run:
@@ -42,7 +43,7 @@ concurrency:
 
 jobs:
   update:
-    uses: lazycat-adapter/lazycat-action/.github/workflows/lazycat.yml@da440e9129c15edf243f6aa11883e2ff63a7e22e # GHCR staging support
+    uses: lazycat-adapter/lazycat-action/.github/workflows/lazycat.yml@v1
     with:
       config: lazycat-action.yml
       operation: auto
