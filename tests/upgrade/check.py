@@ -63,9 +63,10 @@ class Fixture:
         self.volumes.append(name)
         return name
 
-    def start(self, image, volume):
+    def start(self, image, volume, extra_env=None):
         opts = []
-        for key, value in self.env.items():
+        env = {**self.env, **(extra_env or {})}
+        for key, value in env.items():
             opts.extend(["-e", f"{key}={value}"])
         docker("run", "-d", "--network", self.prefix, "--name", self.service,
                "-v", volume + ":/data", *opts, image)
@@ -120,6 +121,33 @@ class Fixture:
             cat "$dir/fixture.txt"
         ''', "git-check", URL + "/fixtureowner/sample.git")
         require(result.stdout == commit + "\n" + content, "Git revision or content changed")
+
+    def check_root_url(self, expected_url, repo=None):
+        raw = self.exec("python3", "-c", '''
+import configparser, json
+from pathlib import Path
+c = configparser.ConfigParser(interpolation=None)
+c.read_string("[_root]\\n" + Path("/data/gitea/conf/app.ini").read_text())
+print(json.dumps({
+    "root_url": c.get("server", "ROOT_URL", fallback=""),
+    "lfs_start_server": c.get("server", "LFS_START_SERVER", fallback=""),
+    "lfs_allow_pure_ssh": c.get("server", "LFS_ALLOW_PURE_SSH", fallback="false"),
+}))
+''').stdout.strip()
+        server = json.loads(raw)
+        require(server["root_url"] == expected_url, f"Unexpected ROOT_URL: {server['root_url']!r}")
+        require(server["lfs_start_server"].lower() == "true", f"Unexpected LFS_START_SERVER: {server['lfs_start_server']!r}")
+        require(server["lfs_allow_pure_ssh"].lower() != "true", "LFS_ALLOW_PURE_SSH should not be forced to true")
+        if repo:
+            # Gitea derives HTTP API clone_url from request Host/X-Forwarded-Proto when set;
+            # simulate LazyCat's reverse proxy headers and verify the public HTTPS URL.
+            host = expected_url.split("://", 1)[1].rstrip("/")
+            info = json.loads(self.exec(
+                "curl", "-fsS", "-H", "Host: " + host, "-H", "X-Forwarded-Proto: https",
+                URL + "/api/v1/repos/" + repo,
+            ).stdout)
+            expected_clone = expected_url + repo + ".git"
+            require(info.get("clone_url") == expected_clone, f"Unexpected clone_url: {info.get('clone_url')!r}")
 
     def bootstrap(self):
         for path, mode in [(BOOTSTRAP.rsplit("/", 1)[0], "700"), (BOOTSTRAP, "600")]:
@@ -209,7 +237,8 @@ def run(old_package, candidate):
                              ("fresh-local", f.volume("fresh-local"))]:
             if kind == "fresh-local":
                 f.env.update({key: "" for key in f.env if key.startswith("LDAP_")})
-            f.start(candidate, volume)
+            expected_root_url = "https://gitea.example.test/"
+            f.start(candidate, volume, extra_env={"GITEA__server__ROOT_URL": expected_root_url})
             if kind == "operator-changed":
                 version = json.loads(f.exec("curl", "-fsS", URL + "/api/v1/version").stdout)["version"]
                 print(f"Upgraded Gitea reports {version}", flush=True)
@@ -225,6 +254,7 @@ def run(old_package, candidate):
                 expected_sources = [] if kind == "fresh-local" else ["ldap"]
                 require([src["name"] for src in current_sources] == expected_sources,
                         "Unexpected LDAP authentication sources")
+                f.check_root_url(expected_root_url, repo="fixtureowner/sample" if kind in ("operator-changed", "legacy") else None)
                 if kind in ("operator-changed", "legacy"):
                     require(now["id"] == root["id"] and now["email"] == root["email"], "Admin identity changed")
                     require(f.account("fixtureowner") == owner, "Synthetic user or credential changed")

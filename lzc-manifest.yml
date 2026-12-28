@@ -83,6 +83,7 @@ services:
       - USER_GID=${BOX_GID}
       - DOMAIN=gitea.${LAZYCAT_BOX_DOMAIN}
       - SSH_DOMAIN=gitea.${LAZYCAT_BOX_DOMAIN}
+      - GITEA__server__ROOT_URL=https://gitea.${LAZYCAT_BOX_DOMAIN}/
       - LDAP_HOST=${LAZYCAT_AUTH_LDAP_HOST}
       - LDAP_PORT=${LAZYCAT_AUTH_LDAP_PORT}
       - LDAP_BASE_DN=${LAZYCAT_AUTH_LDAP_BASE_DN}
