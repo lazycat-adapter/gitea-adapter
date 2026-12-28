@@ -6,16 +6,16 @@ source:
     revision: e8593fc0200c32cf9a6511de73fe87d93f8fceb2
     tag: v28.5.0
 fingerprint: sha256:37392feba8acd5ca925afb45d8404b108caa73288b0fa108346dc2c47a96c12f
-status: submitted
+status: packaged
 images:
     - id: gitea
-      source_ref: ghcr.io/lazycat-adapter/gitea-adapter:build-37392feba8ac@sha256:e06db56112b370332c96fd32a557b35fce278161a124063497c7af06db6b36ca
-      source_digest: sha256:e06db56112b370332c96fd32a557b35fce278161a124063497c7af06db6b36ca
-      runtime_ref: registry.lazycat.cloud/peter/lazycat-adapter/gitea-adapter:2d18cce5bcfc5193
+      source_ref: ghcr.io/lazycat-adapter/gitea-adapter:build-37392feba8ac@sha256:cf888c6272413766d2d6252fec778d2ac8cfdea5c221ea5f838685c77aded762
+      source_digest: sha256:cf888c6272413766d2d6252fec778d2ac8cfdea5c221ea5f838685c77aded762
+      runtime_ref: registry.lazycat.cloud/peter/lazycat-adapter/gitea-adapter:f97159a311739d98
 application:
     package: cloud.lazycat.app.gitea
-    version: 28.5.0
-    lpk_sha256: eaac429b8ee956c3ca13e5da72c9419f6a5cdfbb3e34e946e057d3e786594124
+    version: 28.5.1
+    lpk_sha256: 110331e7304f34dbd0fa5337ef3e4e05f16136deece5d54ea611055765072d21
     changelog: |-
         Upstream 28.5.0
         ## [28.5.0] - 2026-12-17
@@ -68,7 +68,7 @@ application:
         - *(webhook)* Show the issue number in MS Teams messages (#40910) (#40937)
         - *(repo)* Check the LFS object size in the render endpoint (#40812) (#40935)
         - *(packages)* Don't grant terraform state access from owner visibility alone (#40810) (#40926)
-packaged_at: 2026-12-18T08:46:56.984912318Z
+packaged_at: 2026-12-28T02:37:31.361235676Z
 reviews:
     - id: 24470
       source:
