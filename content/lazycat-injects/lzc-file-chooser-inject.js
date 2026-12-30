@@ -1059,10 +1059,10 @@ if (!customElements.get("lzc-file-picker")) {
     return result.value;
   };
 
-  // Gitea 28.4 renders archive-link for ZIP/TAR.GZ controls on repository
-  // pages. Limit the extra HTTP hook to the current repository and origin.
+  // Gitea 28.x renders archive-link and Gitea 29+ uses download on ZIP/TAR.GZ
+  // controls on repository pages. Limit the extra HTTP hook to this repo/origin.
   const giteaArchiveName = (anchor) => {
-    if (!(anchor instanceof HTMLAnchorElement) || !anchor.matches('a.archive-link[rel~="nofollow"][href]')) return "";
+    if (!(anchor instanceof HTMLAnchorElement) || !anchor.matches('a[download][rel~="nofollow"][href], a.archive-link[rel~="nofollow"][href]')) return "";
     const url = new URL(anchor.href);
     const repo = location.pathname.split("/").slice(1, 3);
     if (repo.length !== 2 || !repo.every(Boolean) || url.origin !== location.origin ||

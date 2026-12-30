@@ -78,10 +78,10 @@ async function filePicker(page, repoUrl) {
   assert.equal(await page.locator('#attachment').evaluate(el => el.files[0].name), 'native.txt');
 
   // Click real links returned by Gitea's tags page, including its JS.
-  const archive = page.locator('a.archive-link[href*="/archive/"][href$=".zip"]').first();
-  const tar = page.locator('a.archive-link[href*="/archive/"][href$=".tar.gz"]').first();
+  const archive = page.locator('a[download][href*="/archive/"][href$=".zip"], a.archive-link[href*="/archive/"][href$=".zip"]').first();
+  const tar = page.locator('a[download][href*="/archive/"][href$=".tar.gz"], a.archive-link[href*="/archive/"][href$=".tar.gz"]').first();
   assert.ok(await archive.count(), 'Gitea rendered no ZIP link: ' + JSON.stringify(
-    await page.locator('a.archive-link').evaluateAll(links => links.map(a => a.getAttribute('href')))));
+    await page.locator('a[href*="/archive/"]').evaluateAll(links => links.map(a => a.getAttribute('href')))));
   const archiveURL = await archive.evaluate(el => el.href);
   const expected = await page.request.get(archiveURL);
   assert.equal(expected.status(), 200);
@@ -229,11 +229,11 @@ async function main() {
     await enter('secondfactor');
     await page.waitForURL('**/user/two_factor');
     assert.equal(saved.size, 0, 'a challenge cannot enroll credentials');
-    assert.equal((await context.cookies()).some(c => c.name === 'gitea_incredible'), false);
+    assert.equal((await context.cookies()).some(c => ['gitea_remember', 'gitea_incredible'].includes(c.name)), false);
     await page.locator('input[name="passcode"]').fill(otp(secret));
     await page.locator('form:has(input[name="passcode"]) button').click();
     await page.locator('[data-signed-in-username="secondfactor"]').waitFor();
-    assert.ok((await context.cookies()).some(c => c.name === 'gitea_incredible' && c.httpOnly));
+    assert.ok((await context.cookies()).some(c => ['gitea_remember', 'gitea_incredible'].includes(c.name) && c.httpOnly));
     assert.equal(saved.size, 0);
     console.log('PASS Gitea real login, admin exclusion, automatic login and stale password, explicit logout, TOTP, file import/export, repository archive cloud/local/large/no-fetch downloads');
   } finally {
